@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: prix-or-mru
+    runtime: node
+    plan: free
+    buildCommand: echo "rien à installer"
+    startCommand: node server.js
