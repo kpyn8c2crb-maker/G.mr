@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prix de l'or en MRU – سعر الذهب بالأوقية</title>
+<meta name="description" content="Prix de l'or en ouguiya mauritanienne (MRU / MRO), au gramme et à l'once, d'après goldprice.org et TradingView.">
+<style>
+:root{--bg:#141b2d;--panel:#1c2540;--line:#2e3a5c;--ink:#f3ead8;--muted:#a9b0c4;--gold:#e0ae4a;--up:#6fcf97;--down:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top h1{margin:0;font-size:20px;font-weight:700}
+.top .ar{color:var(--gold);font-size:20px;font-weight:700}
+.hero{padding:30px 0 8px}
+.label{color:var(--muted);font-size:15px;margin:0}
+.big{font-size:clamp(46px,14vw,84px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--gold);
+  font-variant-numeric:tabular-nums;margin:4px 0}
+.big small{font-size:.32em;font-weight:600;color:var(--ink);letter-spacing:0;margin-left:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:14px}
+.chg.up{color:var(--up)}.chg.down{color:var(--down)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;color:var(--muted);background:none;border:0;padding:9px 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1b1400}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h2{font-size:17px;margin:30px 0 10px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left}
+th{color:var(--muted);font-weight:500;font-size:14px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tr+tr td{border-top:1px solid var(--line)}
+.conv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conv label{font-size:14px;color:var(--muted);display:block;margin-bottom:4px}
+.conv input,.conv select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.conv output{grid-column:1/-1;font-size:24px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.chart{height:420px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.note{color:var(--muted);font-size:13px;margin-top:22px}
+.note a{color:var(--gold)}
+.banner{display:none;background:#3a2c14;border:1px solid #6b5120;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px}
+.banner.show{display:block}
+@media (max-width:420px){.conv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Prix de l'or · Mauritanie</h1><span class="ar" lang="ar" dir="rtl">سعر الذهب</span></div>
+
+  <section class="hero" aria-live="polite">
+    <p class="label" id="label">Or 24 carats, par gramme</p>
+    <div class="big" id="big">…<small id="cur">MRU</small></div>
+    <div class="meta">
+      <span class="chg" id="chg"></span>
+      <span id="usd"></span>
+      <span id="upd"></span>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Monnaie">
+      <button data-cur="MRU" aria-pressed="true" title="Ouguiya actuelle (depuis 2018)">MRU</button>
+      <button data-cur="MRO" aria-pressed="false" title="Ancienne ouguiya (1 MRU = 10 MRO)">MRO</button>
+    </div>
+    <div class="seg" role="group" aria-label="Unité">
+      <button data-unit="g" aria-pressed="true">Gramme</button>
+      <button data-unit="oz" aria-pressed="false">Once</button>
+    </div>
+  </div>
+  <div class="banner" id="banner" role="status"></div>
+
+  <h2>Par carat (au gramme)</h2>
+  <table><thead><tr><th>Carat</th><th>Pureté</th><th id="thp">Prix MRU</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <h2>Calculateur</h2>
+  <div class="conv">
+    <div><label for="grams">Poids (grammes)</label><input id="grams" type="number" inputmode="decimal" min="0" step="0.1" value="10"></div>
+    <div><label for="kar">Carat</label><select id="kar"><option>24</option><option>22</option><option selected>21</option><option>18</option></select></div>
+    <output id="out" for="grams kar">–</output>
+  </div>
+
+  <h2>Cours en direct (XAU/USD)</h2>
+  <div class="chart" id="chart"></div>
+
+  <p class="note">
+    Cours spot indicatif, converti en ouguiya. Sources : cours de l'or
+    <a href="https://goldprice.org" target="_blank" rel="noopener">goldprice.org</a> (ou source de secours), graphique
+    <a href="https://www.tradingview.com/symbols/XAUUSD/" target="_blank" rel="noopener">TradingView</a>,
+    taux de change <span id="fx">open.er-api.com</span>. Les bijoutiers ajoutent leur marge, façon et taxes :
+    le prix en boutique est donc plus élevé. 1 MRU = 10 MRO. Ceci n'est pas un conseil financier.
+  </p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let data=null, cur="MRU", unit="g";
+const mult=()=>cur==="MRO"?10:1;
+const fmt=n=>Math.round(n).toLocaleString("fr-FR");
+
+function render(){
+  if(!data) return;
+  const base=unit==="g"?data.mruGram:data.mruOz;
+  $("big").innerHTML=fmt(base*mult())+"<small>"+cur+"</small>";
+  $("label").textContent="Or 24 carats, par "+(unit==="g"?"gramme":"once troy (31,1 g)");
+  $("thp").textContent="Prix "+cur+(unit==="g"?" / g":" / once");
+  $("rows").innerHTML=data.karats.map(k=>{
+    const v=(unit==="g"?k.mruGram:k.mruGram*31.1034768)*mult();
+    return `<tr><td>${k.karat} K</td><td>${(k.karat/24*100).toFixed(1).replace(".",",")} %</td><td>${fmt(v)} ${cur}</td></tr>`;
+  }).join("");
+  if(data.changePct==null){ $("chg").textContent=""; }
+  else{
+    const up=data.change>=0;
+    $("chg").className="chg "+(up?"up":"down");
+    $("chg").textContent=(up?"▲ +":"▼ ")+data.changePct.toFixed(2).replace(".",",")+" % sur 24 h";
+  }
+  $("usd").textContent=fmt(data.usdOz)+" USD/once · 1 USD = "+data.usdMru.toFixed(2).replace(".",",")+" MRU";
+  $("upd").textContent="Mis à jour à "+new Date(data.updated).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  $("fx").textContent=data.fxSource;
+  convert();
+}
+function convert(){
+  if(!data) return;
+  const g=parseFloat($("grams").value)||0, k=+$("kar").value;
+  $("out").textContent=fmt(g*data.mruGram*k/24*mult())+" "+cur;
+}
+function banner(msg){const b=$("banner");b.textContent=msg||"";b.classList.toggle("show",!!msg);}
+
+async function load(){
+  try{
+    const r=await fetch("/api/gold",{cache:"no-store"});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||"Erreur");
+    data=j; render();
+    banner(j.stale?"Les sources ne répondent pas : dernier prix connu affiché.":"");
+  }catch(e){
+    banner(data?"Actualisation impossible, dernier prix affiché.":"Prix indisponible pour le moment. Réessayez dans une minute.");
+  }
+}
+document.querySelectorAll("[data-cur]").forEach(b=>b.onclick=()=>{cur=b.dataset.cur;
+  document.querySelectorAll("[data-cur]").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{unit=b.dataset.unit;
+  document.querySelectorAll("[data-unit]").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+$("grams").oninput=convert; $("kar").onchange=convert;
+load(); setInterval(load,60000);
+
+/* Widget TradingView (gratuit) */
+(function(){
+  const box=$("chart"), s=document.createElement("script");
+  s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"; s.async=true;
+  s.innerHTML=JSON.stringify({autosize:true,symbol:"OANDA:XAUUSD",interval:"60",timezone:"Africa/Nouakchott",
+    theme:"dark",style:"1",locale:"fr",allow_symbol_change:false,hide_side_toolbar:true,support_host:"https://www.tradingview.com"});
+  const w=document.createElement("div"); w.className="tradingview-widget-container"; w.style.cssText="height:100%;width:100%";
+  const inner=document.createElement("div"); inner.className="tradingview-widget-container__widget"; inner.style.cssText="height:100%;width:100%";
+  w.append(inner,s); box.append(w);
+})();
+</script>
+</body>
+</html>
